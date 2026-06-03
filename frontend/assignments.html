@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Assignments</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="hr-layout.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>HR System</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="courses.html">Courses</a>
+        <a href="quizzes.html">Quizzes</a>
+        <a href="assignments.html" class="active">Assignments</a>
+        <a href="progress.html">Progress Logs</a>
+        <button class="logout-btn" onclick="logout()">Secure Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1>Track Tasking & Allocations</h1>
+        </div>
+
+        <div class="section-title">Assign Course Pipeline</div>
+        <div class="card">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="employee">Target Team Learner Member</label>
+                    <select id="employee"></select>
+                </div>
+                <div class="form-group">
+                    <label for="course">Assigned Learning Program Track</label>
+                    <select id="course"></select>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="dueDate">Target Completion Target Deadline Limit Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+            </div>
+            <button class="action-btn" onclick="assignCourse()">🚀 Commit Task Order Assignment</button>
+        </div>
+
+        <div class="section-title">Live Dispatched Tasks Ledger Logs</div>
+        <div class="card" style="padding:0; overflow:hidden;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee ID Identity</th>
+                        <th>Target Course Identifier Reference ID</th>
+                        <th>Tracking Progress Lifecycle Status</th>
+                        <th>Target Target Date Time Context Limit</th>
+                    </tr>
+                </thead>
+                <tbody id="assignmentTable">
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:20px; color:#888780;">Syncing real-time
+                            transactional registry rows...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = 'Paste API';
+        if (localStorage.getItem('hrLoggedIn') !== 'true') { window.location.href = 'hr-login.html'; }
+        function logout() { localStorage.removeItem('hrLoggedIn'); window.location.href = 'hr-login.html'; }
+
+        function loadEmployees() {
+            const employees = [
+                { employee_id: 'EMP-001', name: 'Bharath', email: 'name@gmail.com' },
+                { employee_id: 'EMP-002', name: 'Kalyan', email: 'name@gmail.com' },
+                { employee_id: 'EMP-003', name: 'Rahul', email: 'rahul@company.com' },
+                { employee_id: 'EMP-004', name: 'Anjali', email: 'anjali@company.com' },
+                { employee_id: 'EMP-005', name: 'Vikram', email: 'vikram@company.com' }
+            ];
+            document.getElementById('employee').innerHTML = employees.map(emp => `
+                <option value="${emp.employee_id}" data-email="${emp.email}">${emp.employee_id} - ${emp.name}</option>
+            `).join('');
+        }
+
+        async function loadCourses() {
+            try {
+                const res = await fetch(`${API}/courses`);
+                const data = await res.json();
+                document.getElementById('course').innerHTML = data.courses.map(c => `
+                    <option value="${c.course_id}">${c.title}</option>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function assignCourse() {
+            const empSelect = document.getElementById('employee');
+            const employee_id = empSelect.value;
+            const employee_email = empSelect.options[empSelect.selectedIndex].dataset.email;
+            const course_id = document.getElementById('course').value;
+            const due_date = document.getElementById('dueDate').value;
+
+            if (!due_date) { alert("Please select a target due milestone timeline target date execution value context item."); return; }
+
+            try {
+                const res = await fetch(`${API}/assign-course`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ employee_id, employee_email, course_id, due_date, assigned_by: 'hr-admin' })
+                });
+                const data = await res.json();
+                alert(data.message || "Dispatched process entry initialized.");
+                loadAssignments();
+            } catch (err) { alert("Execution crash communicating across distributed server gateway."); }
+        }
+
+        async function loadAssignments() {
+            try {
+                const res = await fetch(`${API}/dashboard`);
+                const data = await res.json();
+                const tbody = document.getElementById('assignmentTable');
+                tbody.innerHTML = (data.assignments ?? []).map(a => `
+                    <tr>
+                        <td style="font-family:monospace; font-weight:600;">${a.employee_id}</td>
+                        <td style="font-family:monospace; color:#5F5E5A;">${a.course_id}</td>
+                        <td><span style="font-weight:600; text-transform:uppercase; font-size:11px;">${a.status}</span></td>
+                        <td>${a.due_date}</td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        window.onload = async () => {
+            loadEmployees();
+            await loadCourses();
+            await loadAssignments();
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Management Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="hr-layout.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>HR System</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="courses.html">Courses</a>
+        <a href="quizzes.html">Quizzes</a>
+        <a href="assignments.html">Assignments</a>
+        <a href="progress.html">Progress Logs</a>
+        <a href="certificates.html">Certificates</a>
+        <button class="logout-btn" onclick="logout()">Secure Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1>Certificate Issuance Logs</h1>
+        </div>
+        <div class="card">
+            <p style="color:#5F5E5A; font-size:14px;">All dynamically minted completion certifications can be managed
+                and reviewed via the primary <strong>Department Skill Matrix</strong> interface located within the main
+                system <a href="dashboard.html"
+                    style="color:#185FA5; font-weight:600; text-decoration:none;">Dashboard</a> pipeline view context
+                engine.</p>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('hrLoggedIn') !== 'true') { window.location.href = 'hr-login.html'; }
+        function logout() { localStorage.removeItem('hrLoggedIn'); window.location.href = 'hr-login.html'; }
+    </script>
+</body>
+
+</html>

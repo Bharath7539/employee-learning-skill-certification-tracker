@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Progress Reports</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="hr-layout.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>HR System</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="courses.html">Courses</a>
+        <a href="quizzes.html">Quizzes</a>
+        <a href="assignments.html">Assignments</a>
+        <a href="progress.html" class="active">Progress Logs</a>
+        <button class="logout-btn" onclick="logout()">Secure Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1>Workforce Performance Metrics</h1>
+        </div>
+
+        <div class="section-title">Evaluation Auditing Records</div>
+        <div class="card" style="padding:0; overflow:hidden;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Track ID Course Reference</th>
+                        <th>Dynamic Standing Status</th>
+                        <th>Achieved Performance Score</th>
+                        <th>System Attempt Sequence Counters</th>
+                    </tr>
+                </thead>
+                <tbody id="progressTable">
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding:20px; color:#888780;">Compiling active
+                            training ledger records...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        if (localStorage.getItem('hrLoggedIn') !== 'true') { window.location.href = 'hr-login.html'; }
+        function logout() { localStorage.removeItem('hrLoggedIn'); window.location.href = 'hr-login.html'; }
+
+        async function loadProgressLogs() {
+            try {
+                const res = await fetch(`${API}/progress`);
+                const rows = await res.json();
+                const tbody = document.getElementById('progressTable');
+
+                if (!rows || !rows.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888780;">No performance scoring entities indexed yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = rows.map(row => `
+                    <tr>
+                        <td style="font-family:monospace; font-weight:600;">${row.employee_id ?? '—'}</td>
+                        <td style="font-family:monospace; color:#5F5E5A;">${row.course_id ?? '—'}</td>
+                        <td style="font-weight:600; font-size:11px; text-transform:uppercase;">${row.status ?? '—'}</td>
+                        <td style="font-weight:600; color:${parseInt(row.score) >= 70 ? '#3B6D11' : '#A32D2D'}">${row.score ?? '—'}%</td>
+                        <td>${row.attempt_count ?? '0'} execution loops</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                document.getElementById('progressTable').innerHTML = `<tr><td colspan="5" style="text-align:center; color:#791F1F;">Failed to synchronize transactional trace metrics pipeline logs.</td></tr>`;
+            }
+        }
+
+        window.onload = loadProgressLogs;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Administration Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="hr-layout.css">
+    <style>
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .metric-card {
+            background: #EAF3DE;
+            border-radius: 10px;
+            padding: 20px;
+            transition: opacity 0.3s;
+        }
+
+        .metric-card.loading {
+            opacity: 0.5;
+        }
+
+        .metric-card .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #3B6D11;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .value {
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            color: #27500A;
+        }
+
+        .metric-card .sub {
+            font-size: 12px;
+            color: #3B6D11;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .progress-bar {
+            background: #C0DD97;
+            border-radius: 99px;
+            height: 4px;
+            width: 80px;
+            display: inline-block;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 4px;
+            background: #27500A;
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .b-passed {
+            background: #EAF3DE;
+            color: #27500A;
+        }
+
+        .b-failed {
+            background: #FCEBEB;
+            color: #791F1F;
+        }
+
+        .b-pending {
+            background: #FAEEDA;
+            color: #633806;
+        }
+
+        .b-overdue {
+            background: #F7C1C1;
+            color: #A32D2D;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .d-passed {
+            background: #3B6D11;
+        }
+
+        .d-failed {
+            background: #A32D2D;
+        }
+
+        .d-pending {
+            background: #854F0B;
+        }
+
+        .d-overdue {
+            background: #A32D2D;
+        }
+
+        .cert-link {
+            color: #185FA5;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .cert-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>HR System</h2>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="courses.html">Courses</a>
+        <a href="quizzes.html">Quizzes</a>
+        <a href="assignments.html">Assignments</a>
+        <a href="progress.html">Progress Logs</a>
+        <button class="logout-btn" onclick="logout()">Secure Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1>Performance Dashboard</h1>
+            <span style="font-size:13px; color:#5F5E5A;">📍 Hyderabad HQ</span>
+        </div>
+
+        <div class="metrics">
+            <div class="metric-card loading" id="card-employees">
+                <div class="label">Total Employees</div>
+                <div class="value" id="employeeCount">—</div>
+                <div class="sub">active registered tracks</div>
+            </div>
+            <div class="metric-card loading" id="card-courses">
+                <div class="label">Active Courses</div>
+                <div class="value" id="courseCount">—</div>
+                <div class="sub">mandatory items</div>
+            </div>
+            <div class="metric-card loading" id="card-completed">
+                <div class="label">Passing Rate</div>
+                <div class="value" id="completionRate">—</div>
+                <div class="sub">
+                    <span class="progress-bar"><span class="progress-bar-fill" id="progressFill"></span></span>
+                    <span id="passedSub">loading…</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Department Skill Matrix</div>
+        <div class="card" style="padding:0; overflow:hidden;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Course Title</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                        <th>Certificate</th>
+                    </tr>
+                </thead>
+                <tbody id="matrixBody">
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding:20px; color:#888780;">Syncing matrix
+                            metrics...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        if (localStorage.getItem('hrLoggedIn') !== 'true') { window.location.href = 'hr-login.html'; }
+        function logout() { localStorage.removeItem('hrLoggedIn'); window.location.href = 'hr-login.html'; }
+
+        function statusBadge(status) {
+            const map = {
+                passed: { cls: 'b-passed', dot: 'd-passed', label: 'Passed' },
+                failed: { cls: 'b-failed', dot: 'd-failed', label: 'Failed' },
+                overdue: { cls: 'b-overdue', dot: 'd-overdue', label: 'Overdue' },
+                not_started: { cls: 'b-pending', dot: 'd-pending', label: 'Not started' },
+                in_progress: { cls: 'b-pending', dot: 'd-pending', label: 'In progress' }
+            };
+            const s = map[status?.toLowerCase()] || map['not_started'];
+            return `<span class="badge ${s.cls}"><span class="dot ${s.dot}"></span>${s.label}</span>`;
+        }
+
+        async function loadDashboardData() {
+            try {
+                const res = await fetch(`${API}/dashboard`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+
+                document.getElementById('employeeCount').textContent = data.total_employees ?? '0';
+                document.getElementById('courseCount').textContent = data.total_courses ?? '0';
+
+                const rate = data.completion_rate ?? 0;
+                document.getElementById('completionRate').textContent = rate + '%';
+                document.getElementById('progressFill').style.width = rate + '%';
+                document.getElementById('passedSub').textContent = `${data.passed ?? 0} passed`;
+
+                const rows = data.assignments ?? [];
+                const tbody = document.getElementById('matrixBody');
+
+                if (!rows.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888780;">No active matrix data available.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = rows.map(row => `
+                    <tr>
+                        <td style="font-family:monospace; font-weight:600;">${row.employee_id ?? '—'}</td>
+                        <td style="font-weight:500;">${row.course_title ?? row.course_name ?? '—'}</td>
+                        <td>${statusBadge(row.status)}</td>
+                        <td style="color:#5F5E5A;">${row.due_date ?? '—'}</td>
+                        <td>${row.certificate_url ? `<a class="cert-link" href="${row.certificate_url}" target="_blank">📄 View</a>` : '<span style="color:#B4B2A9;">—</span>'}</td>
+                    </tr>
+                `).join('');
+
+            } catch (err) {
+                console.error("Dashboard synchronization error:", err);
+            } finally {
+                ['card-employees', 'card-courses', 'card-completed'].forEach(id => document.getElementById(id).classList.remove('loading'));
+            }
+        }
+
+        window.onload = loadDashboardData;
+    </script>
+</body>
+
+</html>

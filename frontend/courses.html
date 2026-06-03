@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="hr-layout.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>HR System</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="courses.html" class="active">Courses</a>
+        <a href="quizzes.html">Quizzes</a>
+        <a href="assignments.html">Assignments</a>
+        <a href="progress.html">Progress Logs</a>
+        <button class="logout-btn" onclick="logout()">Secure Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1>Course Management</h1>
+        </div>
+
+        <div class="section-title">Create Training Course</div>
+        <div class="card">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="title">Course Title</label>
+                    <input id="title" placeholder="e.g. AWS Core Infrastructure Architecture">
+                </div>
+                <div class="form-group">
+                    <label for="passing_score">Passing Threshold Score (%)</label>
+                    <input id="passing_score" type="number" value="70" min="1" max="100">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="video_url">Video Content Resource URL</label>
+                    <input id="video_url" type="url" placeholder="https://example.com/stream-asset">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="description">Course Overview Description</label>
+                    <textarea id="description" rows="3" placeholder="Provide context scope summary..."></textarea>
+                </div>
+            </div>
+            <button class="action-btn" onclick="createCourse()">➕ Add Course Track</button>
+        </div>
+
+        <div class="section-title">Available Training Blocks</div>
+        <div class="card" style="padding:0; overflow:hidden;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course Title</th>
+                        <th>Description Context</th>
+                        <th>Passing Limit</th>
+                    </tr>
+                </thead>
+                <tbody id="courseTable">
+                    <tr>
+                        <td colspan="3" style="text-align:center; padding:20px; color:#888780;">Syncing available
+                            database configurations...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        if (localStorage.getItem('hrLoggedIn') !== 'true') { window.location.href = 'hr-login.html'; }
+        function logout() { localStorage.removeItem('hrLoggedIn'); window.location.href = 'hr-login.html'; }
+
+        async function createCourse() {
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const video_url = document.getElementById('video_url').value.trim();
+            const passing_score = parseInt(document.getElementById('passing_score').value);
+
+            if (!title || !description || !video_url || isNaN(passing_score)) {
+                alert("Please fill out all technical structural fields properly.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/courses`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description, video_url, passing_score, created_by: 'hr-admin' })
+                });
+                const data = await res.json();
+                alert(data.message || "Course tracking block generated.");
+
+                // Clear out data fields
+                document.getElementById('title').value = '';
+                document.getElementById('description').value = '';
+                document.getElementById('video_url').value = '';
+
+                loadCourses();
+            } catch (err) {
+                alert("Failed to create course config track.");
+            }
+        }
+
+        async function loadCourses() {
+            try {
+                const res = await fetch(`${API}/courses`);
+                const data = await res.json();
+                const tbody = document.getElementById('courseTable');
+
+                tbody.innerHTML = data.courses.map(c => `
+                    <tr>
+                        <td style="font-weight:600;">${c.title}</td>
+                        <td style="color:#5F5E5A; max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.description}</td>
+                        <td style="font-weight:500; color:#3B6D11;">${c.passing_score}%</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                document.getElementById('courseTable').innerHTML = `<tr><td colspan="3" style="text-align:center;color:#791F1F;">Failed to render database entities.</td></tr>`;
+            }
+        }
+
+        window.onload = loadCourses;
+    </script>
+</body>
+
+</html>

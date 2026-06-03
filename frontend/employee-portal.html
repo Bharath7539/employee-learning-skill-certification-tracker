@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee LMS Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 16px;
+            color: #1a1a1a;
+        }
+
+        .portal {
+            width: 100%;
+            max-width: 620px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .lms-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .lms-logo {
+            width: 40px;
+            height: 40px;
+            background: #185FA5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #E6F1FB;
+            font-size: 20px;
+        }
+
+        .lms-logo svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .lms-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .emp-badge {
+            margin-left: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #5c5c5c;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-weight: 500;
+        }
+
+        .course-top {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .course-icon {
+            width: 48px;
+            height: 48px;
+            background: #E6F1FB;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #185FA5;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .course-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .course-meta h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .course-meta p {
+            font-size: 13px;
+            color: #5c5c5c;
+            line-height: 1.5;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-blue {
+            background: #E6F1FB;
+            color: #185FA5;
+            border: 1px solid #B5D4F4;
+        }
+
+        .badge-green {
+            background: #EAF3DE;
+            color: #3B6D11;
+            border: 1px solid #C0DD97;
+        }
+
+        .badge-gray {
+            background: #f5f5f5;
+            color: #5c5c5c;
+            border: 1px solid #e0e0e0;
+        }
+
+        .progress-wrap {
+            margin-bottom: 20px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .progress-bg {
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #185FA5;
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+
+        .watch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            color: #185FA5;
+            background: #E6F1FB;
+            border: 1px solid #B5D4F4;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.1s;
+        }
+
+        .watch-btn:hover {
+            background: #B5D4F4;
+        }
+
+        .watch-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-label svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .question-block {
+            background: #f9f9f9;
+            border: 1px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            font-family: inherit;
+            font-size: 13px;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #185FA5;
+            box-shadow: 0 0 0 3px rgba(24, 95, 165, 0.1);
+        }
+
+        .submit-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+            background: #185FA5;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        .submit-btn:hover {
+            background: #0C447C;
+        }
+
+        .submit-btn:disabled {
+            background: #c8d8ea;
+            cursor: not-allowed;
+        }
+
+        .submit-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .status-msg {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .result-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 16px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .result-banner.pass {
+            background: #EAF3DE;
+            color: #3B6D11;
+            border-color: #C0DD97;
+            display: flex;
+        }
+
+        .result-banner.fail {
+            background: #FCEBEB;
+            color: #A32D2D;
+            border-color: #F7C1C1;
+            display: flex;
+        }
+
+        .result-banner svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        #certCard {
+            display: none;
+        }
+
+        #certCard.visible {
+            display: block;
+        }
+
+        .cert-inner {
+            background: #E6F1FB;
+            border: 1px solid #B5D4F4;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .cert-seal {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .cert-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0C447C;
+        }
+
+        .cert-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #042C53;
+            margin: 8px 0;
+        }
+
+        .cert-course {
+            font-size: 13px;
+            color: #185FA5;
+        }
+
+        .cert-btn {
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .cert-btn.primary {
+            background: #185FA5;
+            color: #fff;
+            border: none;
+        }
+
+        .cert-btn.primary:hover {
+            background: #0C447C;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="portal">
+        <div class="card">
+            <h3>Identity Token Management</h3>
+            <div style="display:flex; gap:12px;">
+                <input type="text" id="employeeId" placeholder="Enter registration tracking token (e.g. EMP-001)">
+                <button class="submit-btn" onclick="loadAssignments()">Sync Tracks</button>
+            </div>
+        </div>
+
+        <div class="lms-header">
+            <div class="lms-logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+            </div>
+            <h1>Learning Portal</h1>
+            <span class="emp-badge" id="employeeBadge">UNAUTHENTICATED</span>
+        </div>
+
+        <div class="card">
+            <div class="course-top">
+                <div class="course-icon">
+                    <svg viewBox="0 0 24 24">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                </div>
+                <div class="course-meta">
+                    <h2 id="courseTitle">No active profile tracking load vectors</h2>
+                    <p id="courseDescription">Provide an active tracking identifier token key sequence to parse
+                        allocated learning infrastructure dependencies.</p>
+                </div>
+            </div>
+            <div class="badges">
+                <span class="badge badge-blue">45 min</span>
+                <span class="badge badge-green">Accredited Track</span>
+                <span class="badge badge-gray">Beginner Core</span>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-labels">
+                    <span>Topic Progress Track Progress</span>
+                    <span id="progressLabel">0%</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            <a id="videoLink" href="#" target="_blank" class="watch-btn">▶️ Stream Content Track Asset</a>
+        </div>
+
+        <div class="card">
+            <div class="section-label">📋 Evaluation Checkpoint</div>
+            <div class="question-block">
+                <p class="question-text" id="questionText">No validation queries allocated inside environmental scope
+                    context memory references.</p>
+                <input type="text" id="answer"
+                    placeholder="Provide precise evaluation criterion matching sequence strings..." />
+            </div>
+            <div class="submit-row">
+                <button class="submit-btn" id="submitBtn" onclick="submitQuiz()">
+                    <span id="submitLabel">Submit Verification Block</span>
+                    <div class="spinner" id="spinner"></div>
+                </button>
+                <span class="status-msg" id="statusMsg"></span>
+            </div>
+            <div class="result-banner" id="resultBanner">
+                <span id="resultText"></span>
+            </div>
+        </div>
+
+        <div class="card" id="certCard">
+            <div class="section-label">🏅 Validated Certification Asset</div>
+            <div class="cert-inner">
+                <div class="cert-seal">🎓</div>
+                <div class="cert-title">Official Certificate of Completion</div>
+                <div style="font-size:12px; color:#185FA5; margin:4px 0;">Issued to pipeline parameter:</div>
+                <div class="cert-name" id="certName">—</div>
+                <div class="cert-course">for successfully satisfying evaluation thresholds in <strong
+                        id="certCourse">—</strong></div>
+                <div style="margin-top:16px;">
+                    <button class="cert-btn primary" id="downloadBtn">📥 Download Immutable Asset Copy</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const CONFIG = {
+            employeeId: '', employeeName: '', employeeEmail: '', courseId: '', courseName: '', currentQuestionId: '',
+            apiBase: '',
+        };
+
+        async function loadAssignments() {
+            const empId = document.getElementById('employeeId').value.trim();
+            if (!empId) { alert('Specify verification reference matrix token sequence identifiers.'); return; }
+            document.getElementById('employeeBadge').textContent = empId;
+
+            try {
+                const res = await fetch(`${CONFIG.apiBase}/assignments/${empId}`);
+                const data = await res.json();
+                if (!data.assignments?.length) { alert('No tracking vectors bound to target context reference sequence token IDs.'); return; }
+
+                const assign = data.assignments[0];
+                CONFIG.employeeId = empId;
+
+                const empRes = await fetch(`${CONFIG.apiBase}/employees/${empId}`);
+                const employee = await empRes.json();
+                CONFIG.employeeName = employee.name;
+                CONFIG.employeeEmail = employee.email;
+                CONFIG.courseId = assign.course_id;
+
+                const coursesRes = await fetch(`${CONFIG.apiBase}/courses`);
+                const coursesData = await coursesRes.json();
+                const course = coursesData.courses.find(c => c.course_id === assign.course_id);
+
+                if (course) {
+                    CONFIG.courseName = course.title;
+                    document.getElementById('courseTitle').textContent = course.title;
+                    document.getElementById('courseDescription').textContent = course.description;
+                    document.getElementById('videoLink').href = course.video_url;
+                    setProgress(assign.status.toUpperCase() === 'PASSED' ? 100 : 65);
+                    await loadQuiz(course.course_id);
+                }
+                alert('Profile allocation entities linked successfully.');
+            } catch (err) {
+                alert('Technical synchronization initialization crash logging payload packets.');
+            }
+        }
+
+        async function loadQuiz(courseId) {
+            try {
+                const res = await fetch(`${CONFIG.apiBase}/quizzes/${courseId}`);
+                const data = await res.json();
+                const questions = data.questions ?? data.quiz?.questions ?? [];
+                if (!questions.length) return;
+
+                const q = questions[0];
+                CONFIG.currentQuestionId = q.question_id ?? q.id ?? '';
+                document.getElementById('questionText').textContent = q.question ?? q.text ?? 'Structural syntax error formatting challenge queries.';
+                document.getElementById('answer').value = '';
+                clearResult();
+            } catch (err) { console.error(err); }
+        }
+
+        async function submitQuiz() {
+            const answer = document.getElementById('answer').value.trim();
+            if (!answer) { showStatus('Criterion payload elements cannot resolve empty verification scopes.'); return; }
+
+            clearResult(); showStatus(''); setLoading(true);
+            try {
+                const res = await fetch(`${CONFIG.apiBase}/quiz/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee_id: CONFIG.employeeId,
+                        course_id: CONFIG.courseId,
+                        answers: [{ question_id: CONFIG.currentQuestionId, answer }]
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || data.error);
+
+                const passed = data.result.status === 'PASSED';
+                showResult(passed, data.result.score);
+
+                if (passed) {
+                    setProgress(100);
+                    await generateCertificate();
+                }
+            } catch (err) {
+                alert(err.message || 'Validation request drop anomaly tracking packet vectors.');
+            } finally { setLoading(false); }
+        }
+
+        async function generateCertificate() {
+            try {
+                const res = await fetch(`${CONFIG.apiBase}/generate-certificate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee_id: CONFIG.employeeId, employee_name: CONFIG.employeeName,
+                        employee_email: CONFIG.employeeEmail, course_id: CONFIG.courseId, course_name: CONFIG.courseName
+                    })
+                });
+                const data = await res.json();
+                document.getElementById('certName').textContent = CONFIG.employeeName;
+                document.getElementById('certCourse').textContent = CONFIG.courseName;
+                if (data.certificate_url) {
+                    document.getElementById('downloadBtn').onclick = () => window.open(data.certificate_url, '_blank');
+                }
+                document.getElementById('certCard').classList.add('visible');
+            } catch (err) { console.error(err); }
+        }
+
+        function setProgress(p) { document.getElementById('progressFill').style.width = p + '%'; document.getElementById('progressLabel').textContent = p + '%'; }
+        function setLoading(on) { const b = document.getElementById('submitBtn'); b.disabled = on; document.getElementById('submitLabel').textContent = on ? 'Processing...' : 'Submit Verification Block'; document.getElementById('spinner').style.display = on ? 'block' : 'none'; }
+        function showStatus(m) { document.getElementById('statusMsg').textContent = m; }
+        function clearResult() { const b = document.getElementById('resultBanner'); b.className = 'result-banner'; b.style.display = 'none'; }
+        function showResult(p, s) { const b = document.getElementById('resultBanner'); b.className = `result-banner ${p ? 'pass' : 'fail'}`; document.getElementById('resultText').textContent = p ? `Authorized Clearance granted — Verified Score: ${s}%` : `Verification parameter mismatch — Score metrics registered: ${s}%. Re-evaluate operational parameters.`; }
+    </script>
+</body>
+
+</html>

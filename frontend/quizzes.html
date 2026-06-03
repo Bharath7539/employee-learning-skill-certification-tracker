@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="hr-layout.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>HR System</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="courses.html">Courses</a>
+        <a href="quizzes.html" class="active">Quizzes</a>
+        <a href="assignments.html">Assignments</a>
+        <a href="progress.html">Progress Logs</a>
+        <button class="logout-btn" onclick="logout()">Secure Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1>Quiz Evaluation Setup</h1>
+        </div>
+
+        <div class="section-title">Create Course Question</div>
+        <div class="card">
+            <div class="form-grid">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="course">Target Assignment Course</label>
+                    <select id="course">
+                        <option>Loading target courses...</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="question">Question Text Context</label>
+                    <input id="question" placeholder="e.g. What specific AWS component acts as a logical firewall?">
+                </div>
+                <div class="form-group">
+                    <label id="l_op1">Option A</label>
+                    <input id="option1" placeholder="Option A value">
+                </div>
+                <div class="form-group">
+                    <label id="l_op2">Option B</label>
+                    <input id="option2" placeholder="Option B value">
+                </div>
+                <div class="form-group">
+                    <label id="l_op3">Option C</label>
+                    <input id="option3" placeholder="Option C value">
+                </div>
+                <div class="form-group">
+                    <label id="l_op4">Option D</label>
+                    <input id="option4" placeholder="Option D value">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="correctAnswer">Exact String Correct Answer Matching Value</label>
+                    <input id="correctAnswer" placeholder="Type or paste exact correct value text match criteria">
+                </div>
+            </div>
+            <button class="action-btn" onclick="createQuiz()">⚙️ Commit Question Block</button>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        if (localStorage.getItem('hrLoggedIn') !== 'true') { window.location.href = 'hr-login.html'; }
+        function logout() { localStorage.removeItem('hrLoggedIn'); window.location.href = 'hr-login.html'; }
+
+        async function loadCourses() {
+            try {
+                const res = await fetch(`${API}/courses`);
+                const data = await res.json();
+                const dropdown = document.getElementById('course');
+                dropdown.innerHTML = data.courses.map(c => `<option value="${c.course_id}">${c.title}</option>`).join('');
+            } catch (err) {
+                document.getElementById('course').innerHTML = '<option>Failed to fetch initialization vectors</option>';
+            }
+        }
+
+        async function createQuiz() {
+            const course_id = document.getElementById('course').value;
+            const question = document.getElementById('question').value.trim();
+            const option1 = document.getElementById('option1').value.trim();
+            const option2 = document.getElementById('option2').value.trim();
+            const option3 = document.getElementById('option3').value.trim();
+            const option4 = document.getElementById('option4').value.trim();
+            const correct_answer = document.getElementById('correctAnswer').value.trim();
+            const question_id = 'q' + Date.now();
+
+            if (!question || !option1 || !option2 || !option3 || !option4 || !correct_answer) {
+                alert("Please fill in all core dynamic question parameter criteria items.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/quizzes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        course_id, question_id, question,
+                        options: [option1, option2, option3, option4],
+                        correct_answer
+                    })
+                });
+                const data = await res.json();
+                alert(data.message || "Dynamic challenge entity created successfully.");
+
+                // Form cleanup reset processing loop sequence:
+                ['question', 'option1', 'option2', 'option3', 'option4', 'correctAnswer'].forEach(id => document.getElementById(id).value = '');
+            } catch (err) {
+                alert("Technical exception mapping database configuration entities.");
+            }
+        }
+
+        window.onload = loadCourses;
+    </script>
+</body>
+
+</html>
